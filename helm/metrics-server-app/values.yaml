@@ -92,6 +92,8 @@ provider: ""
 
 ciliumNetworkPolicy:
   enabled: false
+  egress: []
+  ingress: []
 
 # Lower bounds for vertical autoscaling.
 verticalPodAutoscaler:

@@ -1,4 +1,4 @@
-{{ if not .Values.ciliumNetworkPolicy.enabled }}
+{{- if and (not .Values.ciliumNetworkPolicy.enabled) (not .Values.hostNetwork) }}
 kind: NetworkPolicy
 apiVersion: networking.k8s.io/v1
 metadata:
@@ -19,9 +19,15 @@ spec:
       protocol: TCP
   egress:
   - to:
-    {{ $privateSubnets := list "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "100.64.0.0/10" -}}
-    {{ range $index, $privateSubnet := $privateSubnets -}}
+    {{- range list "10.0.0.0/8" "172.16.0.0/12" "192.168.0.0/16" "100.64.0.0/10" }}
     - ipBlock:
-        cidr: {{ $privateSubnet }}
-    {{ end -}}
-{{ end }}
+        cidr: {{ . }}
+    {{- end }}
+    ports:
+    - port: 443
+      protocol: TCP
+    - port: 6443
+      protocol: TCP
+    - port: 10250
+      protocol: TCP
+{{- end }}

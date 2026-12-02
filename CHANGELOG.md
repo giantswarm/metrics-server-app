@@ -7,6 +7,10 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 ## [Unreleased]
 
+### Changed
+
+- Narrow the network policies to the kube-apiserver and kubelet flows metrics-server needs, and make the CiliumNetworkPolicy rules configurable.
+
 ## [2.8.1] - 2026-11-26
 
 ### Added

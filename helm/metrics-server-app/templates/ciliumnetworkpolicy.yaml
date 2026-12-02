@@ -1,4 +1,4 @@
-{{ if .Values.ciliumNetworkPolicy.enabled }}
+{{- if and .Values.ciliumNetworkPolicy.enabled (not .Values.hostNetwork) }}
 apiVersion: "cilium.io/v2"
 kind: CiliumNetworkPolicy
 metadata:
@@ -11,10 +11,42 @@ spec:
     matchLabels:
       {{- include "labels.selector" . | nindent 6 }}
   egress:
+  {{- with .Values.ciliumNetworkPolicy.egress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    # Watches nodes and pods.
     - toEntities:
         - kube-apiserver
-        - cluster
+    # Scrapes the resource metrics of every kubelet.
+    - toEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: "10250"
+              protocol: TCP
+  {{- end }}
   ingress:
+  {{- with .Values.ciliumNetworkPolicy.ingress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    # The API server proxies the metrics API to the secure port. Its requests arrive as remote-node when it runs
+    # on another node (CAPA), and through the Konnectivity agent on hosted control planes.
     - fromEntities:
-        - cluster
-{{ end }}
+        - kube-apiserver
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: {{ .Values.port | quote }}
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: konnectivity-agent
+      toPorts:
+        - ports:
+            - port: {{ .Values.port | quote }}
+              protocol: TCP
+  {{- end }}
+{{- end }}
