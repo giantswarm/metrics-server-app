@@ -14,6 +14,17 @@ spec:
     - toEntities:
         - kube-apiserver
         - cluster
+    # The kubelet of nodes that Cilium does not know as part of the cluster: while a node joins or leaves, its IP
+    # address is not a cluster entity yet, or not anymore, but metrics-server already or still scrapes it.
+    - toCIDRSet:
+        - cidr: 10.0.0.0/8
+        - cidr: 172.16.0.0/12
+        - cidr: 192.168.0.0/16
+        - cidr: 100.64.0.0/10
+      toPorts:
+        - ports:
+            - port: "10250"
+              protocol: TCP
   ingress:
     - fromEntities:
         - cluster
