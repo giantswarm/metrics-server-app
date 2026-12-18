@@ -11,6 +11,10 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 - Narrow the network policies to the kube-apiserver and kubelet flows metrics-server needs, and make the CiliumNetworkPolicy rules configurable.
 
+### Fixed
+
+- Replace the deprecated VPA `updateMode: Auto` with its alias `Recreate`.
+
 ## [2.8.2] - 2026-12-15
 
 ### Fixed
