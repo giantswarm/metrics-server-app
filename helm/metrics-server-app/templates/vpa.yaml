@@ -21,6 +21,6 @@ spec:
     kind: Deployment
     name: {{ .Values.name }}
   updatePolicy:
-    updateMode: Recreate
+    updateMode: InPlaceOrRecreate
 {{ end }}
 {{ end }}
